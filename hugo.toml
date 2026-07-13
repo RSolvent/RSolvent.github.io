@@ -1,0 +1,129 @@
+baseURL                = "https://example.org/"
+title                  = "Hugo Theme Stack"
+copyright              = "RSolvent"
+defaultContentLanguage = "zh"
+hasCJKLanguage         = true
+
+theme = 'hugo-theme-stack-4.0.0'
+
+[pagination]
+    pagerSize = 3
+
+[permalinks]
+    post = "/p/:slug/"
+    page = "/:slug/"
+
+# ── 多语言 ──────────────────────────────────
+[languages.en]
+    languageName = "English"
+    title        = "RSolvent"
+    weight       = 1
+    [languages.en.params.sidebar]
+        emoji    = "🐖"
+        subtitle = "Just an ordinary blog"
+        avatar   = "img/avatar.png"
+
+[languages.zh]
+    languageName = "简体中文"
+    title        = "RSolvent"
+    weight       = 2
+    [languages.zh.params.sidebar]
+        emoji    = "🐖"
+        subtitle = "只是一个普通的博客"
+        avatar   = "img/avatar.png"
+
+
+# ── 主题参数 ────────────────────────────────
+mainSections   = ["post"]
+rssFullContent = true
+favicon        = "img/favicon.ico"
+
+[footer]
+    since = 2026
+
+[sidebar]
+    emoji    = "🐖"
+    subtitle = "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+    avatar   = "img/avatar.png"
+
+[article]
+    readingTime = false
+    [article.license]
+        enabled = false
+        default = "Licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)"
+
+[widgets]
+    homepage = [
+        { type = "search" },
+        { type = "archives", params = { limit = 5 } },
+        { type = "categories", params = { limit = 10 } },
+        { type = "tag-cloud", params = { limit = 10 } },
+    ]
+    page     = [{ type = "toc" }]
+
+[comments]
+    enabled  = true
+    provider = "giscus"
+
+    [comments.giscus]
+        repo             = ""   # 格式: "用户名/仓库名"
+        repoID           = ""   # 从 https://giscus.app 获取
+        category         = "Announcements"
+        categoryID       = ""   # 从 https://giscus.app 获取
+        mapping          = "pathname"
+        strict           = false
+        reactionsEnabled = true
+        emitMetadata     = false
+        inputPosition    = "bottom"
+        lightTheme       = "light"
+        darkTheme        = "dark_dimmed"
+        lang             = "zh-CN"
+        loading          = "lazy"
+
+[cookies]
+    enabled = false
+    [cookies.categories]
+        analytics  = true
+        functional = true
+
+# ── 社交链接 ────────────────────────────────
+[[social]]
+    identifier = "github"
+    name       = "GitHub"
+    url        = "https://github.com"
+    [social.params]
+        icon = "brand-github"
+
+# ── Markdown 渲染 ───────────────────────────
+[markup]
+    [markup.goldmark]
+        [markup.goldmark.extensions]
+            [markup.goldmark.extensions.passthrough]
+                enable = true
+                [markup.goldmark.extensions.passthrough.delimiters]
+                    block  = [["\\[", "\\]"], ["$$", "$$"]]
+                    inline = [["\\(", "\\)"]]
+        [markup.goldmark.renderer]
+            unsafe = true
+    [markup.tableOfContents]
+        endLevel   = 4
+        ordered    = true
+        startLevel = 2
+    [markup.highlight]
+        noClasses          = false
+        codeFences         = true
+        guessSyntax        = true
+        lineNoStart        = 1
+        lineNos            = true
+        lineNumbersInTable = true
+        tabWidth           = 4
+
+# ── 相关内容 ────────────────────────────────
+[related]
+    includeNewer = true
+    threshold    = 60
+    toLower      = false
+    indices      = [
+        { name = "tags", weight = 100 },
+        { name = "categories", weight = 200 },
+    ]
