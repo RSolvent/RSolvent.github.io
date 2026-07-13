@@ -1,4 +1,4 @@
-baseURL                = "https://example.org/"
+baseURL                = "https://RSolvent.github.io/"
 title                  = "Hugo Theme Stack"
 copyright              = "RSolvent"
 defaultContentLanguage = "zh"
