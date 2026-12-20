@@ -1,0 +1,258 @@
+// Keep the coastal road fixed behind the Stack layout, including article pages.
+html {
+    overflow-y: auto;
+    scrollbar-gutter: auto;
+}
+
+body {
+    background: #071932;
+    isolation: isolate;
+}
+
+.blog-scenery {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 32% 30%;
+}
+
+.home-cover {
+    position: relative;
+    isolation: isolate;
+    height: 100vh;
+    height: 100svh;
+    min-height: 32rem;
+    color: #fffaf2;
+    background: #0b284d;
+    text-shadow: 0 2px 10px #041327;
+
+    picture, img, &::after {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        width: 100%;
+        height: 100%;
+    }
+    img {
+        object-fit: cover;
+        object-position: 10% 46%;
+    }
+    &::after {
+        content: "";
+        background: linear-gradient(to bottom, rgba(2, 11, 35, .48), transparent 22%, transparent 75%, rgba(2, 11, 35, .58));
+    }
+    nav {
+        display: flex;
+        align-items: center;
+        padding: clamp(1.5rem, 3vh, 4rem) 4.5%;
+        gap: clamp(1.5rem, 2.6vw, 4.5rem);
+        font-size: clamp(1.4rem, 1.15vw, 1.8rem);
+        font-weight: 600;
+    }
+    .orbit {
+        width: clamp(3.6rem, 3.6vw, 5.6rem);
+        margin-right: auto;
+    }
+    a {
+        color: inherit;
+        padding-block: 1.3rem;
+        &:hover, &:focus-visible { color: #ffdb9a; }
+    }
+    .cover-lang {
+        border-left: 1px solid rgba(255, 255, 255, .5);
+        padding: .3em 0 .3em 1.5em;
+    }
+}
+
+.cover-title, .cover-scroll {
+    position: absolute;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.cover-title {
+    left: 68%;
+    top: 52%;
+    transform: translate(-50%, -50%);
+
+    h1 {
+        margin: 0;
+        font: 400 clamp(5rem, 7.1vw, 13rem)/1.12 Georgia, "Times New Roman", serif;
+        letter-spacing: -.015em;
+        text-shadow: 0 4px 30px rgba(2, 16, 48, .5);
+    }
+    p {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.3em;
+        font-size: clamp(1.4rem, 2vmin, 2rem);
+        letter-spacing: .22em;
+        margin: 1.3em 0 0;
+        &:lang(en) { letter-spacing: .1em; }
+        &::before, &::after {
+            content: "";
+            width: 2.5em;
+            height: 1px;
+            background: #ffe1a8;
+        }
+    }
+}
+
+.cover-scroll {
+    bottom: 2.5%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.4rem;
+    letter-spacing: .16em;
+    svg {
+        display: block;
+        margin: .6em auto 0;
+    }
+}
+
+// Reserve room for the expanded radio HUD on tablets and landscape phones.
+@media (min-width: 640px) and (max-width: 900px) {
+    .cover-scroll { left: calc(100% - 438px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.home-cover) { scroll-behavior: smooth; }
+    .cover-scroll svg { transition: transform .25s; }
+    .cover-scroll:hover svg { transform: translateY(5px); }
+}
+
+.main-container {
+    --main-top-padding: clamp(2.4rem, 5vh, 5.6rem);
+    --section-separation: clamp(2rem, 2.2vw, 4rem);
+    --card-border-radius: 16px;
+}
+
+.container .left-sidebar {
+    --body-text-color: #e1eaf8;
+    --accent-color: #fff;
+    --accent-color-darker: #ffe2ad;
+    --sidebar-avatar-size: 72px;
+    --emoji-size: 28px;
+    --emoji-font-size: 15px;
+    --sidebar-element-separation: 18px;
+    --menu-icon-separation: 16px;
+    background: rgba(6, 25, 53, .8);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(212, 230, 255, .18);
+    border-radius: var(--card-border-radius);
+    padding: 20px;
+    margin-bottom: 0;
+
+    #main-menu {
+        background: transparent;
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+        &, .menu-bottom-section ol { gap: 0; }
+        li a, #i18n-switch, #dark-mode-toggle {
+            width: 100%;
+            padding: 11px 0;
+        }
+        li a:hover, li.current a { color: #ffda9a; }
+        .menu-bottom-section {
+            border-top: 1px solid rgba(212, 230, 255, .18);
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+    }
+}
+
+footer.site-footer, .section-title, .widget-icon {
+    --accent-color: #fff;
+    --body-text-color: #f1f6ff;
+    text-shadow: 0 1px 6px #071932;
+}
+
+@include respond(md) {
+    .container .left-sidebar {
+        align-self: flex-start;
+        margin-top: var(--main-top-padding);
+        top: var(--main-top-padding);
+        max-height: calc(100vh - 2 * var(--main-top-padding));
+    }
+    // Keep the mirror to the left of the sidebar.
+    .container.compact {
+        --left-sidebar-max-width: clamp(168px, 14.5vw, 226px);
+        width: 61%;
+        max-width: 1120px;
+        margin-left: 36%;
+        padding: 0;
+    }
+}
+
+@media (max-width: 767px), (max-aspect-ratio: 6/5) {
+    .blog-scenery {
+        height: 60svh;
+        object-position: 7% 35%;
+        mask-image: linear-gradient(black 72%, transparent);
+    }
+    .container.main-container {
+        width: 100%;
+        margin: auto;
+        padding: 37svh var(--container-padding) 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .container .left-sidebar {
+        --sidebar-avatar-size: 48px;
+        --emoji-size: 20px;
+        --emoji-font-size: 11px;
+        padding: 16px;
+        header {
+            flex-direction: row;
+            gap: 14px;
+            margin-bottom: 0;
+        }
+        .site-meta { gap: 6px; }
+        #toggle-menu {
+            top: 17px;
+            right: 12px;
+            --card-text-color-main: #fff;
+        }
+        #main-menu.show { padding-top: 14px; }
+    }
+}
+
+@media (max-width: 767px) and (min-aspect-ratio: 6/5) {
+    .blog-scenery { height: 57vw; }
+    .container.main-container { padding-top: 35vw; }
+}
+
+@media (max-aspect-ratio: 3/2) {
+    .home-cover img { object-position: 30% 50%; }
+    .cover-title { left: 70%; }
+}
+@media (max-aspect-ratio: 6/5) {
+    .home-cover img { object-position: 46% center; }
+}
+@media (max-aspect-ratio: 1/1) {
+    .home-cover img { object-position: center 81%; }
+    .cover-title {
+        left: 50%;
+        top: 33%;
+        h1 { font-size: 11vw; }
+    }
+}
+@media (max-aspect-ratio: 2/3) {
+    .home-cover img { object-position: center 68%; }
+    .cover-title {
+        left: 50%;
+        top: 44%;
+        h1 { font-size: 16vw; }
+        p { font-size: 1.4rem; }
+    }
+}
+@media (max-width: 360px) {
+    .home-cover nav { gap: 1rem; }
+    .cover-title p { gap: .75em; }
+}

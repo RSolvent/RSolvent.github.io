@@ -1,8 +1,9 @@
 +++
 date = '2026-02-15T08:56:33+08:00'
 draft = false
+atlas = false
 title = '阿联酋特警挑战赛2026'
-image = 'UAE1.png'
+image = 'UAE1.jpg'
 description = '2026年2.4到2.12回想'
 +++
 

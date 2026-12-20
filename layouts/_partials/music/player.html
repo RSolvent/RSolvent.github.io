@@ -1,0 +1,58 @@
+{{- $playlist := slice -}}
+{{- range first 1 hugo.Data.playlist.tracks -}}
+    {{- $playlist = $playlist | append (dict "name" (htmlEscape .name) "artist" (htmlEscape .artist) "url" (.path | relURL) "type" "normal") -}}
+{{- end -}}
+{{- if $playlist -}}
+    <div id="site-music" role="region" aria-label="Music player" dir="ltr" hidden>
+        <div id="music-player" inert aria-hidden="true"></div>
+        <div id="radio-lyrics"></div>
+        <button type="button" id="radio-dock" aria-controls="radio-panel" aria-expanded="false">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true">
+                <g stroke-width="1.5" transform="rotate(-90 24 24)">
+                    <circle cx="24" cy="24" r="21" opacity=".2"/>
+                    <circle id="radio-ring" cx="24" cy="24" r="21" pathLength="100"
+                            stroke-dasharray="100" stroke-dashoffset="100"/>
+                </g>
+                <path class="radio-signal" d="M14 22v4m5-9v14m5-18v22m5-16v10m5-8v6" stroke-width="2" stroke-linecap="round"/>
+                <path class="radio-close" d="m16 21 8 8 8-8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+        <div id="radio-panel">
+            <div class="radio-row">
+                <span class="radio-dot" aria-hidden="true"></span>
+                <button type="button" id="radio-tuner">
+                    <span>RX · </span><strong id="radio-frequency">122.0</strong> MHz
+                </button>
+                <span class="radio-wave" aria-hidden="true">
+                    {{- range seq 7 }}<i></i>{{ end -}}
+                </span>
+                <button type="button" id="radio-title" aria-controls="radio-details" aria-expanded="false">
+                    <span>{{ (index hugo.Data.playlist.tracks 0).name }}</span>
+                    <span class="radio-subtitle">AC8 OST</span>
+                </button>
+                <button type="button" id="radio-play">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                        <path class="radio-triangle" d="M7 5.8a1 1 0 0 1 1.53-.85L19 11.15a1 1 0 0 1 0 1.7l-10.47 6.2A1 1 0 0 1 7 18.2Z"/>
+                        <path class="radio-pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+                    </svg>
+                </button>
+            </div>
+            <div id="radio-details" inert>
+                <input type="range" id="radio-seek" min="0" max="1" value="0" step="0.1" disabled>
+                <div class="radio-levels">
+                    <span id="radio-time">00:00 / 00:00</span>
+                    <button type="button" id="radio-mute">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+                            <path class="radio-volume-on" d="M15.5 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13"/>
+                            <path class="radio-volume-off" d="m16 10 5 5m0-5-5 5"/>
+                        </svg>
+                    </button>
+                    <input type="range" id="radio-volume" min="0" max="1" value="0.5" step="0.01">
+                </div>
+            </div>
+        </div>
+        <script type="application/json" id="music-playlist">{{ $playlist | jsonify | safeJS }}</script>
+    </div>
+{{- end -}}

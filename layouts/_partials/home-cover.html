@@ -1,0 +1,37 @@
+{{- $zh := eq .Language.Lang "zh" -}}
+{{- $cover := (resources.Get "backgrounds/summer-final.png").Process "webp q88" -}}
+{{- $portrait := (resources.Get "backgrounds/summer-mobile-v2.png").Process "webp q88" -}}
+<header class="home-cover">
+    <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="{{ $portrait.RelPermalink }}">
+        <img src="{{ $cover.RelPermalink }}" width="{{ $cover.Width }}" height="{{ $cover.Height }}"
+             fetchpriority="high" alt="">
+    </picture>
+    <nav aria-label="{{ if $zh }}首页导航{{ else }}Home navigation{{ end }}">
+        <svg class="orbit" viewBox="0 0 52 46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="25" cy="24" r="14"/>
+            <ellipse cx="25" cy="24" rx="25" ry="6" transform="rotate(-30 25 24)"/>
+            <path fill="#ffe0a3" stroke="none" d="M40 0q1 7 7 7-6 1-7 7-1-6-7-7 6 0 7-7"/>
+        </svg>
+        <a href="#posts">{{ if $zh }}文章{{ else }}Posts{{ end }}</a>
+        {{- range .Site.Menus.main }}
+            {{- if in (slice "globe" "user" "archives") .Params.Icon }}
+                <a href="{{ .URL }}">{{ .Name }}</a>
+            {{- end }}
+        {{- end }}
+        {{- range .Translations }}
+            <a class="cover-lang" href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}"
+               lang="{{ .Language.Lang }}">{{ if $zh }}EN{{ else }}中文{{ end }}</a>
+        {{- end }}
+    </nav>
+    <div class="cover-title">
+        <h1>{{ .Site.Title }}</h1>
+        <p>{{ .Site.Params.sidebar.subtitle }}</p>
+    </div>
+    <a class="cover-scroll" href="#posts">
+        {{ if $zh }}向下阅读{{ else }}Read on{{ end }}
+        <svg viewBox="0 0 28 20" width="28" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M3 4 14 15 25 4"/>
+        </svg>
+    </a>
+</header>

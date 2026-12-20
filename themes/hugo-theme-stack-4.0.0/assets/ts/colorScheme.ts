@@ -5,8 +5,8 @@ class StackColorScheme {
     private currentScheme: colorScheme;
     private systemPreferScheme: colorScheme;
 
-    constructor(toggleEl: HTMLElement) {
-        this.bindMatchMedia();
+    constructor(toggleEl: HTMLElement, signal: AbortSignal) {
+        this.bindMatchMedia(signal);
         this.currentScheme = this.getSavedScheme();
         if (window.matchMedia('(prefers-color-scheme: dark)').matches === true)
             this.systemPreferScheme = 'dark'
@@ -76,7 +76,7 @@ class StackColorScheme {
         else return 'auto';
     }
 
-    private bindMatchMedia() {
+    private bindMatchMedia(signal: AbortSignal) {
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
             if (e.matches) {
                 this.systemPreferScheme = 'dark';
@@ -85,7 +85,7 @@ class StackColorScheme {
                 this.systemPreferScheme = 'light';
             }
             this.setBodyClass();
-        });
+        }, { signal });
     }
 }
 

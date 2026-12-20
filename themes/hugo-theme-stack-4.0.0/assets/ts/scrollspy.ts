@@ -50,7 +50,7 @@ function computeOffsets(headers: NodeListOf<Element>) {
     return sectionsOffsets;
 }
 
-function setupScrollspy() {
+function setupScrollspy(signal: AbortSignal) {
     let headers = document.querySelectorAll(headersQuery);
     if (!headers) {
         console.warn("No header matched query", headers);
@@ -119,7 +119,7 @@ function setupScrollspy() {
         }
     }
 
-    window.addEventListener("scroll", debounced(scrollHandler));
+    window.addEventListener("scroll", debounced(scrollHandler), { signal });
     
     // Resizing may cause the offset values to change: recompute them.
     function resizeHandler() {
@@ -132,9 +132,10 @@ function setupScrollspy() {
     if (articleContent) {
         const resizeObserver = new ResizeObserver(debounced(resizeHandler));
         resizeObserver.observe(articleContent);
+        signal.addEventListener('abort', () => resizeObserver.disconnect(), { once: true });
     }
 
-    window.addEventListener("resize", debounced(resizeHandler));
+    window.addEventListener("resize", debounced(resizeHandler), { signal });
 }
 
 export { setupScrollspy };

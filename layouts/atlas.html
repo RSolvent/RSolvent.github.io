@@ -1,0 +1,50 @@
+{{ $zh := eq .Language.Lang "zh" }}
+<!doctype html>
+<html lang="{{ .Language.Lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas · RSolvent</title>
+<link id="page-style" rel="stylesheet" href="{{ "atlas/style.css" | relURL }}">
+{{ partial "music/assets.html" . }}
+</head>
+<body>
+<div id="site-page" data-view="atlas">
+<header><a href="{{ .Site.Home.RelPermalink }}">←　RSolvent</a><span>✧　ATLAS</span>{{ range .Translations }}<a href="{{ .RelPermalink }}">{{ if $zh }}English{{ else }}中文{{ end }} ↗</a>{{ end }}</header>
+<nav aria-label="Atlas">
+  <a href="#globe" aria-current="page">{{ if $zh }}地球{{ else }}Globe{{ end }}</a>
+  <a href="#intro">{{ if $zh }}介绍{{ else }}Introduction{{ end }}</a>
+</nav>
+<main id="intro" hidden>
+  <h1>{{ if $zh }}什么是atlas<span>？</span>{{ else }}What is Atlas<span>?</span>{{ end }}</h1>
+  {{ .Content }}
+</main>
+<main id="globe">
+<section>
+<canvas aria-label="{{ if $zh }}交互地球，可通过下方时间轴选择地点{{ else }}Interactive globe. Select stops using the timeline.{{ end }}"></canvas>
+<div id="tools"><button id="plus" aria-label="Zoom in">＋</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" aria-label="Reset">◎</button></div>
+<small id="hint">{{ if $zh }}拖动旋转 · 滚轮或双指缩放{{ else }}Drag to rotate · Scroll or pinch to zoom{{ end }}</small>
+</section>
+<aside>
+<div class="eyebrow">RSOLVENT　 /　 TRAVEL JOURNAL</div>
+<h1>Atlas<span>.</span></h1>
+<div id="stats"></div>
+<p id="demo" hidden>{{ if $zh }}演示路线 · 暂无公开足迹{{ else }}Demo route · No published visits yet{{ end }}</p>
+<article aria-live="polite">
+<button id="cover" hidden><img alt=""><span></span></button>
+<small id="country"></small><h2></h2>
+<div id="dates"></div>
+<a id="story"></a><div id="visits"></div>
+</article>
+</aside>
+</main>
+<footer>
+<button id="play"></button><div id="timeline"></div>
+</footer>
+<dialog><button id="close" aria-label="Close">×</button><img alt=""><div><button id="prev">←</button> <span id="count"></span> <button id="next">→</button></div></dialog>
+<script type="application/json" id="data">{{ partial "atlas-data.html" . | jsonify | safeJS }}</script>
+<script src="{{ "atlas/geo.js" | relURL }}"></script>
+<script src="{{ "atlas/app.js" | relURL }}"></script>
+</div>
+{{ partial "music/player.html" . }}
+</body></html>

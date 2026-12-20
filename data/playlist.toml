@@ -1,0 +1,5 @@
+# Keep files in static/music. Paths are relative to the published site.
+[[tracks]]
+name = "My Blue Sky Home"
+artist = "PROJECT ACES"
+path = "music/my-blue-sky-home.mp3"

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="{{ .Language.Lang }}" dir="{{ default `ltr` .Language.Direction }}">
+    <head>
+        {{- partial "head/head.html" . -}}
+        {{- block "head" . -}}{{ end }}
+        {{- partial "music/assets.html" . -}}
+    </head>
+    <body class="{{ block `body-class` . }}{{ end }}">
+        <div id="site-page" data-view="blog">
+            {{- partial "head/colorScheme" . -}}
+            {{- if and .IsHome (not (partial "helper/paginator.html" .).HasPrev) -}}
+                {{ partial "home-cover.html" . }}
+            {{- end -}}
+            {{- with (resources.Get "backgrounds/mirror-final.png").Process "webp q88" -}}
+                <img class="blog-scenery" src="{{ .RelPermalink }}" alt=""
+                     width="{{ .Width }}" height="{{ .Height }}" fetchpriority="low">
+            {{- end -}}
+
+            {{/* The container is wider when there's any activated widget */}}
+            {{- $hasWidget := false -}}
+            {{- range .Site.Params.widgets -}}
+                {{- if gt (len .) 0 -}}
+                    {{- $hasWidget = true -}}
+                {{- end -}}
+            {{- end -}}
+            <div id="posts" class="container main-container flex on-phone--column {{ if $hasWidget }}extended{{ else }}compact{{ end }}">
+                {{- block "left-sidebar" . -}}
+                    {{ partial "sidebar/left.html" . }}
+                {{- end -}}
+                {{- block "right-sidebar" . -}}{{ end }}
+                <main class="main full-width">
+                    {{- block "main" . }}{{- end }}
+                </main>
+            </div>
+            {{ partial "footer/include.html" . }}
+        </div>
+        {{ partial "music/player.html" . }}
+    </body>
+</html>

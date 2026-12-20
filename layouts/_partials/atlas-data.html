@@ -1,0 +1,29 @@
+{{- $items := slice -}}
+{{- $lang := .Language.Lang -}}
+{{- range hugo.Sites -}}
+  {{- range .RegularPages -}}
+    {{- $post := . -}}
+    {{- $translated := where .Translations "Language.Lang" $lang -}}
+    {{- if and (eq .Params.atlas true) (not .Draft) (or (eq .Language.Lang $lang) (not (where $translated "Params.atlas" true))) -}}
+      {{- $photos := slice -}}
+      {{- $files := slice .Params.image -}}
+      {{- range .Params.photos -}}{{ $files = $files | append . }}{{- end -}}
+      {{- range $files -}}
+        {{- if . -}}
+          {{- $url := . | relURL -}}
+          {{- with $post.Resources.Get . -}}{{ $url = .RelPermalink }}{{ end -}}
+          {{- $photos = $photos | append $url -}}
+        {{- end -}}
+      {{- end -}}
+      {{- range .Params.locations -}}
+        {{- $number := "^-?[0-9]+([.][0-9]+)?$" -}}
+        {{- if and .city .country (findRE $number (printf "%v" .lat)) (findRE $number (printf "%v" .lng)) (le (math.Abs (float .lat)) 90) (le (math.Abs (float .lng)) 180) -}}
+          {{- $items = $items | append (dict "title" $post.Title "url" $post.RelPermalink "photos" (uniq $photos) "city" .city "country" .country "lat" (float .lat) "lng" (float .lng) "date" (default ($post.Date.Format "2006-01-02") .arrival) "end" .departure) -}}
+        {{- else -}}
+          {{- warnf "Atlas skipped invalid location in %s" $post.RelPermalink -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $items -}}

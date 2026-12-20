@@ -1,11 +1,12 @@
 {{- partial "helper/external" (dict "Context" . "Namespace" "KaTeX") -}}
 <script>
-    window.addEventListener("DOMContentLoaded", () => {
-        const elementsToRender = [".main-article", ".widget--toc"];
+    (() => {
+        const mathScript = document.currentScript;
+        const page = mathScript.closest('#site-page');
+        const render = () => {
+            if (!page?.isConnected || !window.renderMathInElement) return;
 
-        elementsToRender.forEach(selector => {
-            const element = document.querySelector(selector);
-            if (element) {
+            page.querySelectorAll('.main-article, .widget--toc').forEach(element => {
                 renderMathInElement(element, {
                     delimiters: [
                         { left: "$$", right: "$$", display: true },
@@ -15,7 +16,15 @@
                     ],
                     ignoredClasses: ["gist"]
                 });
-            }
-        });
-    });
+            });
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', render, { once: true });
+        } else if (window.renderMathInElement) {
+            render();
+        } else {
+            mathScript.previousElementSibling?.addEventListener('load', render, { once: true });
+        }
+    })();
 </script>

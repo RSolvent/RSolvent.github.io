@@ -1,3 +1,5 @@
+import createElement from './createElement';
+
 interface pageData {
     title: string,
     date: string,
@@ -265,9 +267,9 @@ class Search {
     }
 
     private bindQueryStringChange() {
-        window.addEventListener('popstate', (e) => {
-            this.handleQueryString()
-        })
+        const controller = new AbortController();
+        this.form.closest('#site-page')?.addEventListener('site:leave', () => controller.abort(), { once: true });
+        window.addEventListener('popstate', () => this.handleQueryString(), { signal: controller.signal });
     }
 
     private handleQueryString() {
@@ -294,7 +296,7 @@ class Search {
         }
 
         if (replaceState) {
-            window.history.replaceState('', '', pageURL.toString());
+            window.history.replaceState(window.history.state, '', pageURL.toString());
         }
         else {
             window.history.pushState('', '', pageURL.toString());
@@ -320,29 +322,28 @@ class Search {
     }
 }
 
-declare global {
-    interface Window {
-        searchResultTitleTemplate: string;
-    }
+const searchPage = document.currentScript?.closest('#site-page');
+const initializeSearch = () => {
+    if (!searchPage?.isConnected) return;
+    const searchForm = searchPage.querySelector<HTMLFormElement>('.search-form[data-json]');
+    const searchInput = searchForm?.querySelector<HTMLInputElement>('input');
+    const searchResultList = searchPage.querySelector<HTMLDivElement>('.search-result--list');
+    const searchResultTitle = searchPage.querySelector<HTMLHeadingElement>('.search-result--title');
+
+    if (!searchForm || !searchInput || !searchResultList || !searchResultTitle) return;
+
+    new Search({
+        form: searchForm,
+        input: searchInput,
+        list: searchResultList,
+        resultTitle: searchResultTitle,
+        resultTitleTemplate: searchResultTitle.dataset.titleTemplate || ''
+    });
+};
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeSearch, { once: true });
+} else {
+    initializeSearch();
 }
-
-window.addEventListener('load', () => {
-    setTimeout(function () {
-        const searchForm = document.querySelector('.search-form') as HTMLFormElement,
-            searchInput = searchForm?.querySelector('input') as HTMLInputElement,
-            searchResultList = document.querySelector('.search-result--list') as HTMLDivElement,
-            searchResultTitle = document.querySelector('.search-result--title') as HTMLHeadingElement;
-
-        if (!searchForm || !searchInput || !searchResultList || !searchResultTitle) return;
-
-        new Search({
-            form: searchForm,
-            input: searchInput,
-            list: searchResultList,
-            resultTitle: searchResultTitle,
-            resultTitleTemplate: window.searchResultTitleTemplate
-        });
-    }, 0);
-})
 
 export default Search;

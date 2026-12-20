@@ -96,7 +96,8 @@ export function setupPaginationJump() {
         }
 
         if (targetUrl) {
-            window.location.href = targetUrl;
+            if (window.SiteNavigation) window.SiteNavigation.go(targetUrl);
+            else window.location.href = targetUrl;
         }
 
         closeDialog();
