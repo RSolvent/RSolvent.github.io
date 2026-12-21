@@ -93,3 +93,10 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+China province boundaries · GeoJSON.CN 1.5.3 (WGS 84)
+Copyright (c) 2025 GeoJSON.CN
+https://geojson.cn/data/atlas/china
+https://geojson.cn/api/china/1.5.3/100000.topo.json
+34 polygon features with simplified properties and English labels, bundled
+with the existing world-atlas data. The map is for travel visualization.

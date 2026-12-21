@@ -1,95 +1,29 @@
-<aside class="sidebar left-sidebar sticky {{ if .Site.Params.sidebar.compact }}compact{{ end }}">
-    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="{{ T `toggleMenu` }}">
-        <span class="hamburger-box">
-            <span class="hamburger-inner"></span>
-        </span>
-    </button>
-
-    <header>
-        {{ with .Site.Params.sidebar.avatar }}
+{{- $zh := eq .Language.Lang "zh" -}}
+<nav class="blog-nav" aria-label="{{ if $zh }}主导航{{ else }}Main navigation{{ end }}">
+    <a class="blog-brand" href="{{ .Site.Home.RelPermalink }}">
+        {{- with .Site.Params.sidebar.avatar }}
             {{- $avatar := partial "helper/image" (dict "Image" . "Resources" resources "Context" $) -}}
-            <figure class="site-avatar">
-                <a href="{{ $.Site.Home.RelPermalink }}">
-                    <img src="{{ $avatar.Permalink }}" 
-                        width="{{ $avatar.Width }}"
-                        height="{{ $avatar.Height }}"
-                        class="site-logo"
-                        loading="lazy"
-                        alt="Avatar">
-                </a>
-                {{ with $.Site.Params.sidebar.emoji }}
-                    <span class="emoji">{{ . }}</span>
-                {{ end }}
-            </figure>
-        {{ end }}
-        
-        <div class="site-meta">
-            <h1 class="site-name"><a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a></h1>
-            <h2 class="site-description">{{ .Site.Params.sidebar.subtitle }}</h2>
-        </div>
-    </header>
-
-    {{- with .Site.Menus.social -}}
-        <ol class="menu-social">
-            {{ range . }}
-                <li>
-                    <a 
-                        href='{{ .URL }}'
-                        {{ if .Params.newTab }}target="_blank"{{ end }}
-                        {{ with .Name }}title="{{ . }}"{{ end }}
-                        rel="me"
-                    >
-                        {{ $icon := default "link" .Params.Icon }}
-                        {{ with $icon }}
-                            {{ partial "helper/icon" . }}
-                        {{ end }}
-                    </a>
-                </li>
-            {{ end }}
-        </ol>
-    {{- end -}}
-
-    <ol class="menu" id="main-menu">
-        {{ $currentPage := . }}
+            <span class="blog-avatar">
+                <img src="{{ $avatar.Permalink }}" alt="" width="32" height="32">
+                <span aria-hidden="true">{{ $.Site.Params.sidebar.emoji }}</span>
+            </span>
+        {{- end }}
+        {{ .Site.Title }}
+    </a>
+    <div id="main-menu">
         {{ range .Site.Menus.main }}
-        {{ $active := or (eq $currentPage.RelPermalink .URL) (or ($currentPage.HasMenuCurrent "main" .) ($currentPage.IsMenuCurrent "main" .)) }}
-        <li {{ if $active }} class='current'{{ end }}>
-            <a href='{{ .URL }}' {{ if .Params.newTab }}target="_blank"{{ end }}>
-                {{ with .Params.Icon }}
-                    {{ partial "helper/icon" . }}
-                {{ end }}
-                <span>{{- .Name -}}</span>
-            </a>
-        </li>
+            <a href="{{ .URL }}" {{ if or (eq $.RelPermalink .URL) ($.IsMenuCurrent "main" .) }}aria-current="page"{{ end }}>{{ .Name }}</a>
         {{ end }}
-        <li class="menu-bottom-section">
-            <ol class="menu">
-                {{- $currentLanguageCode := .Language.Lang -}}
-                {{ if hugo.IsMultilingual }}
-                    <li id="i18n-switch">  
-                        {{ partial "helper/icon" "language" }}
-                        <select name="language" title="language" onchange="window.SiteNavigation ? window.SiteNavigation.go(this.value) : window.location.assign(this.value)">
-                            {{ range .Site.Home.AllTranslations }}
-                                {{ $target := . }}
-                                {{ range $.AllTranslations }}
-                                    {{ if eq .Language.Lang $target.Language.Lang }}
-                                        {{ $target = . }}
-                                    {{ end }}
-                                {{ end }}
-                                <option value="{{ $target.RelPermalink }}" {{ if eq $target.Language.Lang $currentLanguageCode }}selected{{ end }}>{{ .Language.LanguageName }}</option>
-                            {{ end }}
-                        </select>
-                    </li>
-                {{ end }}
-
-                {{ if .Site.Params.colorScheme.toggle }}
-                    <li id="dark-mode-toggle">
-                        {{ partial "helper/icon" "toggle-left" }}
-                        {{ partial "helper/icon" "toggle-right" }}
-                        <span>{{ T "darkMode" }}</span>
-                    </li>
-                {{ end }}
-            </ol>
-        </li>
-    </ol>
-</aside>
+    </div>
+    {{ range .Site.Home.Translations }}
+        {{ $translation := . }}
+        {{ with where $.Translations "Language.Lang" .Language.Lang }}{{ $translation = index . 0 }}{{ end }}
+        <a id="i18n-switch" href="{{ $translation.RelPermalink }}" hreflang="{{ .Language.Lang }}"
+           lang="{{ .Language.Lang }}">{{ if $zh }}EN{{ else }}中文{{ end }}</a>
+    {{ end }}
+    <button id="toggle-menu" type="button" aria-label="{{ T "toggleMenu" }}" aria-expanded="false" aria-controls="main-menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 8H21M3 16H21"/>
+        </svg>
+    </button>
+</nav>

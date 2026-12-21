@@ -8,6 +8,7 @@ atlas = false
 # [[locations]]
 # city = ""
 # country = ""
+# province = "" # 可选，国内足迹无法按经纬度识别时使用，如“浙江省”
 # lat = 0.0
 # lng = 0.0
 # arrival = "YYYY-MM-DD"

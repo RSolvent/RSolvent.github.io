@@ -20,7 +20,7 @@ class RadioAudio {
         }
     }
 
-    // Called from the play gesture, or the first interaction during native autoplay.
+    // Start only on a user gesture and keep the graph across PJAX navigation.
     activate() {
         if (this.nativeOnly) return;
         if (this.context) {
@@ -113,7 +113,7 @@ class RadioAudio {
 
         this.analyser = ctx.createAnalyser();
         this.analyser.fftSize = 2048;
-        this.analyser.smoothingTimeConstant = 0.8;
+        this.analyser.smoothingTimeConstant = 0.74;
         this.spectrum = new Uint8Array(this.analyser.frequencyBinCount);
         this.bins = [60, 135, 230, 380, 610, 970, 1600, 2700]
             .map(hz => Math.round(hz * this.analyser.fftSize / ctx.sampleRate));
@@ -145,7 +145,7 @@ class RadioAudio {
             let sum = 0;
             for (let j = start; j < end; j++) sum += this.spectrum[j];
             const level = sum / (255 * Math.max(1, end - start));
-            bar.style.height = (4 + 12 * level * level * strength).toFixed(1) + 'px';
+            bar.style.height = (5 + 11 * Math.pow(level, 1.25) * strength).toFixed(1) + 'px';
         });
     }
 }

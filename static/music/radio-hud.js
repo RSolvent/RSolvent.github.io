@@ -27,7 +27,54 @@ export function mountRadio(shell, player) {
     const mobile = matchMedia('(max-width: 639.98px)');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const radio = radioFor(audio, syncWave);
-    const muted = () => audio.muted || audio.volume === 0;
+    const pauseKey = 'rsolvent.radio.paused';
+    const wasPaused = () => {
+        try { return sessionStorage.getItem(pauseKey) === '1'; }
+        catch { return false; }
+    };
+    function rememberPause(paused) {
+        try {
+            if (paused) sessionStorage.setItem(pauseKey, '1');
+            else sessionStorage.removeItem(pauseKey);
+        } catch { /* Storage can be unavailable in private browsing. */ }
+    }
+
+    let firstPlay = true;
+    let fadeFrame;
+    let fadeTarget = null;
+    const muted = () => audio.muted || (fadeTarget ?? audio.volume) === 0;
+
+    // Don't write intermediate gain values to APlayer's saved volume.
+    function finishFade() {
+        cancelAnimationFrame(fadeFrame);
+        if (fadeTarget !== null) audio.volume = fadeTarget;
+        fadeTarget = null;
+    }
+    function start() {
+        if (!audio.paused) return;
+        if (firstPlay && fadeTarget === null && !muted()) {
+            fadeTarget = audio.volume;
+            audio.volume = 0;
+        }
+        radio.activate();
+        player.play();
+    }
+    audio.addEventListener('playing', () => {
+        if (!firstPlay) return;
+        firstPlay = false;
+        rememberPause(false);
+        if (fadeTarget === null) return;
+        const began = performance.now();
+        function fade(now) {
+            if (audio.paused || now >= began + 1200) return finishFade();
+            const fraction = Math.max(0, (now - began) / 1200);
+            audio.volume = fadeTarget * (1 - Math.cos(Math.PI * fraction)) / 2;
+            fadeFrame = requestAnimationFrame(fade);
+        }
+        fadeFrame = requestAnimationFrame(fade);
+    });
+    audio.addEventListener('pause', finishFade);
+    audio.addEventListener('error', finishFade);
 
     let expanded = false;
     let pinned = false;
@@ -198,9 +245,13 @@ export function mountRadio(shell, player) {
         audio.addEventListener(event, updateTime);
     }
 
-    function updateState() {
-        if (audio.volume > 0) savedVolume = audio.volume;
-        volume.value = muted() ? 0 : audio.volume;
+    function updateState(event) {
+        // The slider shows the target, so fade frames need no HUD or FFT restart.
+        if (event?.type === 'volumechange' && fadeTarget !== null &&
+            shell.classList.contains('is-muted') === muted()) return;
+        const target = fadeTarget ?? audio.volume;
+        if (target > 0) savedVolume = target;
+        volume.value = muted() ? 0 : target;
         const percent = Math.round(volume.valueAsNumber * 100) + '%';
         volume.style.setProperty('--fill', percent);
         volume.setAttribute('aria-valuetext', percent);
@@ -209,21 +260,26 @@ export function mountRadio(shell, player) {
         localize();
         syncWave();
     }
-    volume.addEventListener('input', () => player.volume(volume.valueAsNumber));
+    volume.addEventListener('input', () => {
+        finishFade();
+        player.volume(volume.valueAsNumber);
+    });
     mute.addEventListener('click', () => {
+        finishFade();
         if (muted()) player.volume(savedVolume);
         else audio.muted = true;
     });
     play.addEventListener('click', () => {
         if (audio.paused) {
-            radio.activate();
-            player.play();
+            rememberPause(false);
+            start();
         } else {
+            rememberPause(true);
             player.pause();
             radio.mix();
         }
     });
-    // Autoplay can already be audible before a Web Audio gesture is available.
+    // A suspended context can recover on the next interaction.
     document.addEventListener('click', event => {
         if (event.isTrusted && !audio.paused) radio.activate();
     });
@@ -233,5 +289,5 @@ export function mountRadio(shell, player) {
     collapse();
     updateTime();
     updateState();
-    return { localize, activate: () => radio.activate() };
+    return { localize, start, wasPaused };
 }

@@ -1,11 +1,9 @@
 {{- $zh := eq .Language.Lang "zh" -}}
-{{- $cover := (resources.Get "backgrounds/summer-final.png").Process "webp q88" -}}
 {{- $portrait := (resources.Get "backgrounds/summer-mobile-v2.png").Process "webp q88" -}}
 <header class="home-cover">
     <picture>
         <source media="(max-aspect-ratio: 1/1)" srcset="{{ $portrait.RelPermalink }}">
-        <img src="{{ $cover.RelPermalink }}" width="{{ $cover.Width }}" height="{{ $cover.Height }}"
-             fetchpriority="high" alt="">
+        {{ partial "scene-image.html" (dict "name" "summer-final" "class" "cover-image" "priority" "high") }}
     </picture>
     <nav aria-label="{{ if $zh }}首页导航{{ else }}Home navigation{{ end }}">
         <svg class="orbit" viewBox="0 0 52 46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">

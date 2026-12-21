@@ -30,37 +30,23 @@ import { mountRadio } from './radio-hud.js';
         radio = mountRadio(shell, player);
         shell.hidden = false;
 
-        const autoplayRetry = new AbortController();
-        const finishAutoplay = () => autoplayRetry.abort();
-        audio.addEventListener('play', finishAutoplay, { once: true });
-        audio.addEventListener('error', finishAutoplay, { once: true });
-
-        function startMusic() {
-            audio.play().catch(error => {
-                if (error.name !== 'NotAllowedError' || autoplayRetry.signal.aborted) return;
-
-                // A restricted browser can start playback on the first real gesture.
-                const options = { capture: true, signal: autoplayRetry.signal };
-                document.addEventListener('pointerdown', retryAfterInteraction, options);
-                document.addEventListener('pointerup', retryAfterInteraction, options);
-                document.addEventListener('click', retryAfterInteraction, options);
-                document.addEventListener('keydown', retryAfterInteraction, options);
-            });
+        // Only the first real page gesture may start the track. HUD controls own
+        // their input so that pressing Play cannot immediately trigger Pause.
+        if (!radio.wasPaused()) {
+            const firstGesture = new AbortController();
+            const options = { capture: true, signal: firstGesture.signal };
+            const remove = () => firstGesture.abort();
+            const start = event => {
+                if (!event.isTrusted || event.ctrlKey || event.metaKey || event.altKey ||
+                    event.repeat || shell.contains(event.target)) return;
+                if (event.type === 'keydown' && ['Tab', 'Shift', 'Escape', 'Alt', 'Control', 'Meta'].includes(event.key)) return;
+                if (audio.paused) radio.start();
+            };
+            document.addEventListener('click', start, options);
+            document.addEventListener('keydown', start, options);
+            audio.addEventListener('play', remove, { once: true });
+            audio.addEventListener('error', remove, { once: true });
         }
-
-        function retryAfterInteraction(event) {
-            if (!event.isTrusted || !audio.paused || event.metaKey || event.ctrlKey ||
-                event.altKey || event.shiftKey) return;
-            if (event.type === 'pointerdown' && (event.pointerType !== 'mouse' || event.button !== 0)) return;
-            if (event.type === 'pointerup' && (event.pointerType === 'mouse' || !event.isPrimary)) return;
-            if (event.type === 'keydown' && (event.repeat || !['Enter', ' '].includes(event.key))) return;
-            // HUD controls handle their own input, including a direct click on Play.
-            if (event.target instanceof Node && shell.contains(event.target)) return;
-            radio.activate();
-            startMusic();
-        }
-
-        startMusic();
     }
 
     if (!window.Pjax || !document.getElementById('site-page')) return;

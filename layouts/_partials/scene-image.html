@@ -1,0 +1,16 @@
+{{- /* Generate only downsampled sizes. The 4K PNG masters stay in assets. */ -}}
+{{- $image := resources.Get (printf "backgrounds/%s-4k.png" .name) -}}
+{{- $candidates := slice -}}
+{{- $fallback := false -}}
+{{- range slice 1920 2560 3840 -}}
+    {{- if le . $image.Width -}}
+        {{- $variant := $image.Resize (printf "%dx webp q90" .) -}}
+        {{- if not $fallback }}{{ $fallback = $variant }}{{ end -}}
+        {{- $candidates = $candidates | append (printf "%s %dw" $variant.RelPermalink $variant.Width) -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $fallback }}{{ $fallback = $image.Process "webp q90" }}{{ end -}}
+<img class="{{ .class }}" src="{{ $fallback.RelPermalink }}"
+     {{ with $candidates }}srcset="{{ delimit . ", " }}" sizes="100vw"{{ end }}
+     width="{{ $image.Width }}" height="{{ $image.Height }}" alt=""
+     fetchpriority="{{ .priority }}" decoding="async">

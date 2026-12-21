@@ -7,7 +7,6 @@
 */
 import menu from './menu';
 import createElement from './createElement';
-import StackColorScheme from './colorScheme';
 import { setupScrollspy } from './scrollspy';
 import { setupSmoothAnchors } from './smoothAnchors';
 import { setupPaginationJump } from './pagination';
@@ -21,7 +20,7 @@ let Stack = {
         /**
          * Bind menu event
          */
-        menu();
+        menu(page, signal);
 
         const articleContent = document.querySelector('.article-content') as HTMLElement;
         if (articleContent) {
@@ -32,7 +31,6 @@ let Stack = {
 
         setupPaginationJump();
 
-        new StackColorScheme(document.getElementById('dark-mode-toggle')!, signal);
     }
 }
 
