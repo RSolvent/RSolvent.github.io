@@ -8,6 +8,6 @@ weight = -95
 icon = "globe"
 +++
 
-This placeholder will be replaced with the story behind Atlas.
+Atlas is my travel journal. Each light on the globe marks a city. When I go back, the light stays where it is and a new date appears beneath it.
 
-This section will explain how to explore the globe, browse past visits and read travel stories.
+Spin the globe and pick a stop to explore its photos and stories, or press **Replay** to follow the route from the beginning. [How Atlas came to be →]({{< relref "/post/atlas-intro" >}})

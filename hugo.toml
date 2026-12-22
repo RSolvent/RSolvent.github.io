@@ -54,19 +54,19 @@ favicon        = "img/favicon.ico"
 
 [widgets]
     homepage = [
-        { type = "search" },
-        { type = "archives", params = { limit = 5 } },
-
         { type = "categories", params = { limit = 10 } },
         { type = "tag-cloud", params = { limit = 10 } },
     ]
     page     = [{ type = "toc" }]
 
-[comments]
-    enabled  = true
+[params.dateFormat]
+    published = "2006-01-02"
+
+[params.comments]
+    enabled  = false
     provider = "giscus"
 
-    [comments.giscus]
+    [params.comments.giscus]
         repo             = ""   # 格式: "用户名/仓库名"
         repoID           = ""   # 从 https://giscus.app 获取
         category         = "Announcements"

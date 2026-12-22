@@ -13,7 +13,7 @@
         </svg>
         <a href="#posts">{{ if $zh }}文章{{ else }}Posts{{ end }}</a>
         {{- range .Site.Menus.main }}
-            {{- if in (slice "globe" "user" "archives") .Params.Icon }}
+            {{- if in (slice "globe" "user") .Params.Icon }}
                 <a href="{{ .URL }}">{{ .Name }}</a>
             {{- end }}
         {{- end }}

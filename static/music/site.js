@@ -53,6 +53,7 @@ import { mountRadio } from './radio-hud.js';
 
     const pageMetadata = [
         'meta[name="description"]', 'meta[name="keywords"]', 'meta[property^="og:"]',
+        'meta[property^="article:"]',
         'meta[name^="twitter:"]', 'link[rel="canonical"]', 'link[rel="alternate"]',
     ].join(', ');
 
