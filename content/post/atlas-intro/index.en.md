@@ -5,81 +5,141 @@ date = 2026-10-30T20:00:00+08:00
 draft = false
 atlas = false
 image = "backgrounds/atlas-space.webp"
-description = "Two visits to the same city. How many lights should it get on the map?"
+description = "Our Journey Continues..."
 +++
 
-One small question kept me busy while I was building Atlas. If I visit a city twice, how many lights should it get on the map?
+While backing up photos from my phone one day, I scrolled through the location tags and realized I had been to quite a few places and taken plenty of photos—yet never recorded them in any organized way. That felt like a bit of a shame.
 
-I settled on one. Click it and you’ll find two dates. Say I take a quick photo of a street corner on my first visit. If I go out of my way to find that same corner years later, I’d like to remember both walks.
+What I wanted was a personal travel atlas that could grow slowly over time: a globe floating in the midnight Milky Way, holding the cities I’ve visited, the days I stayed, and the stories worth writing down. If I once snapped a casual photo at some street corner, I wanted a tool that—even after I’ve forgotten all about it—could remind me to take a small detour back there when I pass through the same city years later.
 
-I wanted a personal travel journal I could keep adding to, somewhere the cities, the dates and the memories could sit together. So I gave them a globe of their own, floating in the Milky Way after dark.
+And so Atlas was born—named literally after a collection of maps, and also as a small nod to *No Man’s Sky*.
 
-## Pick a light
-
-Drag the globe until you see a familiar coastline. Scroll or pinch to get closer. Pick a city on the timeline and the globe will turn to meet you there. Press **Replay** to follow a little point of light as it traces the route in gold, one stop at a time.
-
-When a stop has photos, click the cover to flip through the album. Click the title to read what happened before and after the shutter clicked.
-
-## Drawing the night side
-
-I built the globe without a heavy mapping framework. D3’s orthographic projection tells me where to put each point, and I draw the ocean, land and routes in layers on a native 2D Canvas. A soft shadow on the far side and a thin rim of blue light give the sphere its depth. Turn the globe and the continents slip through the light while the glow stays put.
-
-For China, I drew all 34 provincial divisions separately. A visit lights up just the region that city belongs to. Much of the map is still dark. I like the idea of watching it fill in slowly.
-
-One last detail is the little radio in the corner. PJAX swaps out the page content while the player keeps going. I can open a story and come back to the globe without missing my favorite part of the song.
-
-[Open Atlas and give the globe a spin →](/en/atlas/)
+[Open Atlas →](/en/atlas/)
 
 ## How Atlas works
 
-Take a sample trip from **Hangzhou to Tokyo and back to Hangzhou**. That’s three stops on the timeline and two markers on the globe. Both views start with the same entries in a travel journal.
+Atlas is hosted on GitHub Pages—no database, no backend API, and no heavy 3D mapping engine like WebGL, Three.js, or Mapbox. Everything from geographic projection and 3D-style lighting to provincial highlighting and route replay is calculated live in the browser with native Canvas 2D and lightweight geographic utilities.
 
-### Recording a stop in a post
+| Module | Technology / Data | Responsibility |
+| :--- | :--- | :--- |
+| Build-time extraction | Hugo templates | Scans posts marked `atlas = true`, extracts coordinates, dates, and albums, and embeds them as JSON |
+| Projection & spherical math | D3-geo | Orthographic projection, great-circle interpolation, angular distance, and point-in-polygon checks |
+| Geographic boundaries | TopoJSON (world-atlas / GeoJSON.CN) | Compact storage of world borders and all 34 provincial divisions of China |
+| Globe rendering & interaction | Native Canvas 2D + JavaScript | Layered sphere rendering, four fixed lighting gradients, drag rotation, zoom, and click hit-testing |
+| Seamless navigation | PJAX + APlayer + Web Audio API | Keeps the music and radio filter state uninterrupted when moving between stories and the globe |
 
-I keep the dates and coordinates in the TOML at the top of each Markdown file. Here’s what the first stop in Hangzhou might look like.
+### 1. Turning posts into map data
+
+To keep maintenance as light as possible, I didn’t build a separate travel database. Instead, locations, coordinates, and dates live right in the TOML front matter at the top of each travel post. Taking Guangzhou as an example, it takes only a few lines:
 
 ```toml
 atlas = true
-photos = ["lake.jpg", "street.jpg"]
+photos = ["canton.jpg", "street.jpg"]
 
 [[locations]]
-city = "Hangzhou"
+city = "Guangzhou"
 country = "China"
-lat = 30.2741
-lng = 120.1551
-arrival = "2025-05-10"
+lat = 23.1291
+lng = 113.2644
+arrival = "2024-09-01"
 ```
 
-A post can have a `[[locations]]` block for each stop. If I leave out the arrival date, Atlas uses the publication date. When I write about an older trip, filling in the original dates puts the stops back in the right order.
+—Simple front matter, isn’t it?
 
-At build time, a [Hugo template](https://github.com/RSolvent/RSolvent.github.io/blob/main/layouts/_partials/atlas-data.html) picks up published posts marked `atlas = true`, checks the coordinates and embeds the visits as JSON in the Atlas page. Each record carries the photo URLs and a link to the original post.
+If a post covers several cities, I just add more `[[locations]]` blocks; if no arrival date is provided, Atlas falls back to the post’s publication date. At build time, a [Hugo partial](https://github.com/RSolvent/RSolvent.github.io/blob/main/layouts/_partials/atlas-data.html) automatically collects published posts marked `atlas = true`, validates their coordinates, and bundles the locations, dates, photos, and post links as inline JSON in the Atlas page. The browser reads it immediately with zero extra API requests.
 
-If there are no published visits yet, Atlas loads a demo route so you can try the replay. The demo stops have no stories or albums attached.
+### 2. The light that turns on with every visit
 
-### Three visits, two markers
+Once the browser receives the JSON, it sorts all visit records chronologically into a `trips` array. Both the timeline and flight routes follow this order directly, so every departure and return visit is preserved faithfully.
 
-The browser sorts the visits by date and keeps them in an array called `trips`. Both the timeline and the route follow that array, so the return leg to Hangzhou stays in the itinerary.
+When drawing city markers, I deduplicate cities with a JavaScript `Map` keyed by country, provincial code (for China), and city name. Even if I visit Guangzhou several times across different years, every visit maps to the same key, so only a single light glows on the globe; clicking that light pulls every matching date back out of `trips` and lists them underneath.
 
-For the markers, I use a JavaScript `Map` keyed by country, provincial code where available, and city name. Both visits to Hangzhou share a key, so the globe gets one dot. Select it and Atlas looks up every visit with that key in `trips` to get the list of dates.
+Subdividing China into its 34 provincial divisions happens here too. When rendering the world map, the country-level polygon for China is filtered out and replaced with detailed provincial boundaries. For each domestic city, `Geo.geoContains` checks which provincial polygon contains its coordinates—Guangzhou (`23.1291°N, 113.2644°E`) falls inside Guangdong, so only Guangdong lights up on the map. If a simplified coastline ever misses a coastal coordinate, adding `province = "Guangdong"` to that entry serves as a reliable fallback.
 
-To find the provincial code, Atlas uses D3’s `geoContains` to check which province’s boundary polygon contains the point. Hangzhou falls inside Zhejiang, so Zhejiang is the only region highlighted in China on this trip. If a simplified coastline leaves a point just offshore, I can supply `province = "Zhejiang"` as a fallback for that stop.
+### 3. Rendering a 3D globe on a 2D canvas, purely client-side
 
-### Turning a globe on a flat canvas
+This is the most interesting part of the [Atlas renderer](https://github.com/RSolvent/RSolvent.github.io/blob/main/static/atlas/app.js). Mathematically it maintains a 3D sphere, yet on screen it only ever draws 2D graphics. Every bit of rotation, spatial depth, and atmospheric thickness comes from four steps layered together:
 
-The [globe renderer](https://github.com/RSolvent/RSolvent.github.io/blob/main/static/atlas/app.js) uses D3’s geographic tools and the browser’s 2D Canvas API. D3’s `geoOrthographic` converts longitude and latitude into positions on the canvas using an orthographic projection. Dragging changes which coordinates face the viewer, and the renderer projects the coastlines, borders and cities again. Scrolling or pinching changes the scale.
+#### 1. Orthographic projection: flattening a sphere onto a plane
 
-Try dragging a city past the rim of the globe. Its marker disappears, but a city on the far side of the globe can still project to a point on the screen. Drawing it there would make it show through the planet. I use `geoDistance` to measure the angle between the city and the point facing the viewer. Beyond 90°, Atlas skips the marker and leaves it out of the list of clickable points.
+Assuming a sphere of radius `R`, any longitude and latitude `(λ, φ)` maps to a 3D point on its surface:
 
-I draw the shadow and atmospheric glow with `createRadialGradient`. Their positions depend on the globe’s center and radius on the canvas. Dragging changes the orientation of the projection, so the lighting stays put.
+```text
+X = R · cos φ · sin λ
+Y = R · sin φ
+Z = R · cos φ · cos λ
+```
 
-### How the replay follows the curve
+Imagine looking down at Earth from very far away in space, where all lines of sight are nearly parallel. Projecting surface points straight onto the screen along that sightline gives an **orthographic projection**. It naturally carries optical depth: the closer a coastline gets to the rim, the more it foreshortens, establishing the first layer of three-dimensional form.
 
-A dashed blue line shows the whole route. A solid gold line shows how far the replay has gone. On the leg from Hangzhou to Tokyo, `geoInterpolate` finds the moving dot’s coordinates along the great-circle arc between the two cities. Each frame projects that point and uses it as the end of the gold line. The dot stays on the route even as the globe turns beneath it.
+In code, D3-geo handles this math in just a few lines:
 
-The expanding ring around the selected city is a CSS animation layered over the canvas. Once the globe stops moving, only that little ring needs to animate.
+```js
+const projection = Geo.geoOrthographic().precision(.5)
+const path = Geo.geoPath(projection, ctx)
 
-### Keeping the radio playing
+projection
+  .translate([x, y])    // places the globe's center on the canvas
+  .scale(r)             // sets the sphere's radius
+  .rotate([-lon, -lat]) // chooses which side faces the viewer
+```
 
-Both the blog and Atlas put their page content inside `#site-page`. The radio sits outside it. [PJAX](https://github.com/RSolvent/RSolvent.github.io/blob/main/static/music/site.js) swaps the content, title and stylesheet while APlayer keeps using the same audio element. The track keeps playing as you open a travel story and return to the globe. The volume and tuning stay where you left them.
+#### 2. Hiding cities on the far side
+
+Try dragging Guangzhou toward the edge of the globe—the moment it crosses the horizon, its light disappears cleanly. Behind that sits a neat geometric catch.
+
+If a city forms a spherical angle `θ` with the center of the view, its projected distance from the center of the globe on screen is `d = R · sin θ`. The catch is:
+
+> `sin 30° = sin 150° = 0.5`
+
+That means a city on the front of Earth and a city on the back can project to the **exact same screen pixel**. D3’s orthographic projection clips borders and routes on the far side automatically, but standalone city markers and click detection must be filtered explicitly—otherwise you could accidentally click a city on the far side of the globe:
+
+```js
+if (Geo.geoDistance([lon, lat], point) > Math.PI / 2) continue
+```
+
+`geoDistance` computes the spherical angular distance between two points: `0` is dead center, `π/2` (`90°`) sits right on the rim, and anything past `90°` is skipped from both rendering and the clickable hit list.
+
+#### 3. Dragging and zooming: re-project every frame
+
+The interaction itself is very lightweight. Whenever the pointer moves, screen pixel deltas are converted into longitude and latitude offsets scaled by the current radius `r`, updating the view orientation and redrawing:
+
+```js
+lon -= (e.x - prev.x) * 60 / r
+lat = Math.max(-90, Math.min(90, lat + (e.y - prev.y) * 60 / r))
+draw()
+```
+
+Scroll and pinch zooming work just as directly: scale the projection radius `r` proportionally and draw another frame. No 3D scene graph or shader pipeline is needed.
+
+#### 4. Four fixed radial gradients: sculpting 3D light in 2D
+
+With projection alone, the result still looks like a flat circular sticker covered in coastlines. What turns it into a planet floating in the night sky is a stack of **four radial gradients**:
+
+| Layer | Draw order & visual role |
+| :--- | :--- |
+| `halo` | Drawn outside the silhouette, a soft icy-blue outer glow fading into deep space |
+| `ocean` | Clipped inside the sphere, a base ocean gradient shifting from deep blue to midnight black |
+| `shade` | Layered over land and graticules, simulating night-side shading from an upper-left light source |
+| `atmosphere` | High-contrast cool blue inner glow hugging the limb, simulating orbital atmospheric scattering |
+
+The rim atmosphere, for example, is just a restrained set of radial gradient stops:
+
+```js
+const atmosphere = ctx.createRadialGradient(x, y, .68 * r, x, y, r)
+atmosphere.addColorStop(0,   '#030c1b00')
+atmosphere.addColorStop(.68, '#01061765')
+atmosphere.addColorStop(.88, '#2461a44d')
+atmosphere.addColorStop(.97, '#589fffb5')
+atmosphere.addColorStop(1,   '#c6ebfffb')
+```
+
+The key visual illusion is simple: **while the globe spins, the light never moves**. Dragging only updates `projection.rotate()`, whereas all four gradients stay pinned to the fixed screen center `(x, y)` and radius `r`. As continents, oceans, and city lights glide smoothly under stationary light and shadow, the brain instinctively reads the 2D canvas as a solid planet rotating under a fixed light source.
+
+### 4. Great-circle replay and an idle-free pulse
+
+When you press **Replay**, a dashed ice-blue line outlines the entire journey while a solid gold line extends along the shortest spherical path. On every frame between consecutive stops, `Geo.geoInterpolate` computes the moving beacon’s coordinates along the great-circle arc while an easing function turns the globe smoothly toward the next destination, keeping the golden dot locked to the curve.
+
+Once the globe settles on a city, the expanding golden radar ring around the marker isn’t redrawn on Canvas at all—it is a standalone CSS animation layered above the canvas. The moment the globe stops moving, the Canvas rests completely and the browser only needs to animate that tiny ring.
 
 [Open Atlas and replay the route →](/en/atlas/)
