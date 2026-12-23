@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087d70">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline' file:; script-src 'self' file:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>工程热力学 · 离线复习系统</title>
+  <link href="./study/logo.svg" rel="icon" type="image/svg+xml">
+  <link href="./study/style.css" rel="stylesheet">
+  <script defer src="./study/sources.js"></script>
+  <script defer src="./study/course.js"></script>
+  <script defer src="./study/symbols.js"></script>
+  <script defer src="./study/art.js"></script>
+  <script defer src="./study/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳到正文</a>
+  <header><div class="head wrap">
+    <button data-act="menu" id="menu" class="iconbtn" aria-label="打开课程目录" aria-expanded="false"></button>
+    <a class="brand" href="#learn"><img src="./study/logo.svg" alt="" width="38" height="38">工程热力学</a>
+    <nav id="nav" aria-label="主导航"></nav>
+    <div class="tools">
+      <button data-act="search" class="search" aria-label="全站搜索"></button>
+      <button data-act="marks" class="iconbtn" aria-label="我的收藏" title="我的收藏"></button>
+    </div>
+  </div></header>
+  <div id="shade" hidden data-act="menu"></div>
+  <div class="layout wrap">
+    <aside id="side" aria-label="学习进度与目录"></aside>
+    <main id="content" tabindex="-1"><noscript>请在浏览器中启用 JavaScript 后重新打开本地 index.html。</noscript></main>
+  </div>
+  <button id="up" class="iconbtn" data-act="up" aria-label="回到顶部" hidden></button>
+  <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

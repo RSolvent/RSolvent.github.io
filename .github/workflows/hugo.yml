@@ -20,6 +20,10 @@ jobs:
       - name: Build
         run: hugo --minify
 
+      - name: Package the offline thermodynamics course
+        working-directory: public
+        run: python3 -m zipfile -c thermo-review-offline.zip thermo-review
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

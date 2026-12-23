@@ -10,6 +10,10 @@ description = "工热复习系统"
 
 一套简单的工热复习系统，包括了本学期的ppt和课后习题
 
+<p><a class="link" href="/thermo-review/" target="_blank" rel="noopener">在线打开复习系统 ↗</a>　·　<a class="link" href="/thermo-review-offline.zip" download>下载完整离线包（ZIP）</a></p>
+
+离线使用时，请先解压整个压缩包，再用浏览器打开 `thermo-review` 文件夹里的 `index.html`。课件、习题和解答都在包内。
+
 ## 内容介绍
 
 整套内容围绕工程热力学的核心主线，整理成了 **8 个章节、24 节课程**：

@@ -9,6 +9,10 @@ description = "24 lessons with worked examples and short quizzes"
 
 I built a simple tool for reviewing engineering thermodynamics offline. It brings this semester’s lecture slides and homework problems together in one place.
 
+<p><a class="link" href="/thermo-review/" target="_blank" rel="noopener">Open the study tool ↗</a> · <a class="link" href="/thermo-review-offline.zip" download>Download the offline version (ZIP)</a></p>
+
+The study tool and course materials are in Chinese. To study offline, extract the entire ZIP file, then open `thermo-review/index.html` in your browser. The slides, exercises, and solutions are all included.
+
 ## What’s covered
 
 The material is organized into **8 chapters and 24 lessons**.
