@@ -12,7 +12,7 @@ menu:
 
 ## What's Here?
 
-This is a personal blog — part project showcase, part learning journal with notes and occasional essays. Anyone interested is welcome.
+This is my personal blog. It doubles as my portfolio and gives me a place to write essays and ramble about whatever’s on my mind. Have a look around, and feel free to share anything you enjoy!
 
 ## About the Author
 
@@ -20,7 +20,7 @@ Hi! I'm a blogging and open-source enthusiast. I love exploring and learning new
 
 ### About This Site
 
-Created in January 2026 and officially deployed in July 2026, this site is built with Hugo and is still a work in progress.
+I started this blog in January 2026 using Hugo, and I’m still tinkering with it. In August 2026, a series of mishaps wiped out a lot of posts I’d been preparing to publish or rewrite. I’m doing my best to recover as many as I can…
 
 ### Tech Stack
 
