@@ -183,6 +183,42 @@ body {
     .search-form input::placeholder { color: #9fb7cf; }
 }
 
+// The game screenshot has all its text in the upper-right corner.
+#posts article:has(.article-image img[src$="/respawn-2499.png"]) {
+    .article-image a {
+        display: block;
+        overflow: hidden;
+        aspect-ratio: 3.6;
+        background: linear-gradient(158deg, #3c4043 26%, #303840 80%);
+    }
+    .article-image img {
+        display: block;
+        width: 90%;
+        height: auto;
+        aspect-ratio: 3 / 1;
+        object-fit: cover;
+        object-position: right top;
+        transform: translateY(18%);
+    }
+    .article-content table {
+        --tr-even-background-color: rgba(148, 200, 255, .06);
+        --table-border-color: rgba(148, 200, 255, .24);
+        line-height: 1.6;
+        th { color: #badeff; }
+        th, td { padding: .7em; }
+        th:last-child { width: 46%; }
+        @media (max-width: 640px) {
+            display: block;
+            thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+            tbody, tr, td { display: block; }
+            tr { border-top: 1px solid var(--table-border-color); padding: .8em; }
+            td { border: 0; padding: 0; }
+            td:first-child { color: #ffda91; }
+            td + td { margin-top: .35em; }
+        }
+    }
+}
+
 .blog-nav {
     @include night-glass;
     position: sticky;
