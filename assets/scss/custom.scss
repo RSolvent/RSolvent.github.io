@@ -183,6 +183,14 @@ body {
     .search-form input::placeholder { color: #9fb7cf; }
 }
 
+// Keep the memory modules in the wide crop and the alt text for screen readers.
+#posts .article-image img[src$="/missing-content/memory-modules.jpg"] {
+    object-position: center 24%;
+}
+#posts figure:has(img[src$="/missing-content/memory-modules.jpg"]) > figcaption {
+    display: none;
+}
+
 // The game screenshot has all its text in the upper-right corner.
 #posts article:has(.article-image img[src$="/respawn-2499.png"]) {
     .article-image a {
